@@ -116,7 +116,8 @@ def clearAllCommand ():
         if len(tickets) == 0:
                 print ("No Tickets found")
                 break
-        
+
+        print("Warning: All tickets will be cleared")
         print("are you sure?(y/n)")
         answer = input().casefold()
         if answer == "y".casefold():
@@ -164,6 +165,12 @@ def settingsCommand(args):
 
 #auto commands------------------------------------------------------------------------------
 def autoTicketCommand (args):
+    args = [arg for arg in args if arg.strip()]
+
+    if len(args) > 2:
+        print ("Error: ticketing is set in auto")
+        return
+
     name = args[1]
     for room in range(1, numberOfRooms + 1):
         for row in range(1, numberOfRows + 1):
@@ -174,6 +181,12 @@ def autoTicketCommand (args):
     print(f"Error: {facilityName} is full, no more vacant seats")
 
 def autoDeleteCommand (args):
+    args = [arg for arg in args if arg.strip()]
+
+    if len(args) > 2:
+        print ("Error: deleting is set in auto")
+        return
+
     matching = []
     for ticket in tickets:
        if ticket["name"] == args[1]:
@@ -192,6 +205,12 @@ def autoDeleteCommand (args):
 
 #autoRandom commands------------------------------------------------------------------------
 def randomTicketCommand(args):
+    args = [arg for arg in args if arg.strip()]
+
+    if len(args) > 2:
+        print ("Error: ticketing is set in auto Random")
+        return
+
     available = [
         (room, row, seat)
         for room in range(1, numberOfRooms + 1)
