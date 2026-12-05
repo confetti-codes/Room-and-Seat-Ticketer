@@ -1,10 +1,19 @@
 from Settings import Settings
+from functools import wraps
+
+def requiresPassword(method):
+    @wraps(method)
+    def wrapper(self, *args, **kwargs):
+        if not self.validatePasswordHandler():
+            return False
+        return method(self, *args, **kwargs)
+    return wrapper
 
 class SettingsMain (Settings):
-
+    
     def validatePasswordHandler(self, maxtries=3):
         for tries_left in range(maxtries, 0, -1):
-            password = input("Password: ")
+            password = input("Password: ").strip()
 
             if self.checkPassword(password):
                 print("Access Granted")
@@ -15,12 +24,10 @@ class SettingsMain (Settings):
         print("Access Denied")
         return False
 
+    @requiresPassword
     def modifyPasswordHandler (self):
-        if not self.validatePasswordHandler():
-            print("Password not set")
-            return False
 
-        newPassword = input("New Password: ")
+        newPassword = input("New Password: ").strip()
 
         #add checkers
         if not newPassword:
@@ -31,10 +38,8 @@ class SettingsMain (Settings):
         print("Password set")
         return True
 
-    def modifyFacilityStructure(self):
-        if not self.validatePasswordHandler():
-            return False
-
+    @requiresPassword
+    def modifyAll(self):
         print("Enter: <total rooms> <rows per room> <seats per row>")
         values = input("Modify: ").split()
 
@@ -52,20 +57,66 @@ class SettingsMain (Settings):
             print("Error: All values must be greater than zero")
             return False
 
-        self.set("rooms", rooms)
-        self.set("rows", rows)
-        self.set("seats", seats)
-        print("New structure set")
+        self.setMany(rooms=rooms, rows=rows, seats=seats)
         return True
 
-    def modifyFacilityNameHandler (self):
-        if not self.validatePasswordHandler():
+    @requiresPassword
+    def modifyRoomsHandler (self):
+        try:
+            rooms = int(input("New total rooms: ").strip())
+        except ValueError:
+            print("Error: Enter a whole number")
             return False
 
-        newName = input ("New name:")
+        if rooms <= 0:
+            print("Error: Total rooms must be greater than zero")
+            return False
+
+        self.set("rooms", rooms)
+        print ("New total rooms set")
+        return True
+
+    @requiresPassword
+    def modifyRowsHandler (self):
+        try:
+            rows = int(input("New rows per room: ").strip())
+        except ValueError:
+            print("Error: Enter a whole number")
+            return False
+
+        if rows <= 0:
+            print("Error: Rows per room must be greater than zero")
+            return False
+
+        self.set("rows", rows)
+        print ("New rows per room set")
+        return True
+
+    @requiresPassword
+    def modifySeatsHandler (self):
+        try:
+            seats = int(input("New seats per row: ").strip())
+        except ValueError:
+            print("Error: Enter a whole number")
+            return False
+
+        if seats <= 0:
+            print("Error: Seats per row must be greater than zero")
+            return False
+
+        self.set("seats", seats)
+        print ("New seats per row set")
+        return True
+
+    @requiresPassword
+    def modifyFacilityNameHandler (self):
+        newName = input ("New name:").strip()
 
         if not newName:
             print("Empty names are not allowed")
+            return False
+        if "/" in newName or "\\" in newName:
+            print("Names containing / or \\ are not allowed")
             return False
 
         try:
