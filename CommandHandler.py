@@ -1,5 +1,3 @@
-from getpass import getpass
-
 class CommandHandler:
     def __init__(self, manager):
         self.manager = manager
@@ -17,6 +15,7 @@ class CommandHandler:
             "settings-rows": lambda _args: self.active_account().modifyRowsHandler(),
             "settings-seats": lambda _args: self.active_account().modifySeatsHandler(),
             "settings-name": lambda _args: self.active_account().modifyFacilityNameHandler(),
+            "settings-view": lambda _args: self.active_account().viewSettings(),
 
             "account-switch": self.switch_account,
             "accounts-list": self.list_accounts,
@@ -64,7 +63,7 @@ class CommandHandler:
         if min(rooms, rows, seats) <= 0:
             raise ValueError("Rooms, rows, and seats must be greater than zero")
 
-        password = getpass("New account password: ")
+        password = input("New account password: ").strip()
         if not password:
             raise ValueError("Password cannot be empty")
 

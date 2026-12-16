@@ -1,3 +1,4 @@
+from getpass import getpass
 from pathlib import Path
 from Account import Account
 
@@ -17,17 +18,26 @@ class AccountsManager:
         if not name or name in self.accounts or Path(f"{name}.json").exists():
             raise ValueError("Account name is empty or already exists")
 
+        if not password:
+            raise ValueError("Password cannot be empty")
+
         account = Account(name, password, rooms, rows, seats)
         self.accounts[name] = account
         self.active_name = name
         return account
 
     def list_accounts(self):
-        return sorted(self.accounts)
+        return [
+            f"{name} <" if name == self.active_name else name
+            for name in sorted(self.accounts)
+        ]
 
     def switch_account(self, name):
         if name not in self.accounts:
             raise ValueError(f"Unknown account: {name}")
+        
+        if not self.accounts[name].validatePasswordHandler():
+            raise ValueError("Account not switched: incorrect password")
 
         self.active_name = name
         return self.accounts[name]

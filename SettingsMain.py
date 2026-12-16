@@ -127,3 +127,8 @@ class SettingsMain (Settings):
         
         print ("New facility name set")
         return True
+
+    def viewSettings(self):
+        print(f"Total Rooms: {self.get('rooms')}")
+        print(f"Rows per Room: {self.get('rows')}")
+        print(f"Seats per Row: {self.get('seats')}")

@@ -5,11 +5,19 @@ manager = AccountsManager()
 manager.load_accounts()
 handler = CommandHandler(manager)
 
+print("==========================\nRoom and Seat Ticketer\n==========================")
+
 if len(manager.accounts) == 0:
     print("No accounts found. Please create a new account.")
     while True:
         name = input("Enter account name: ")
+        if not name:
+            print("Error: Account name cannot be empty.")
+            continue
         password = input("Enter account password: ")
+        if not password:
+            print("Error: Password cannot be empty.")
+            continue
         try:
             rooms = int(input("Enter number of rooms: "))
             rows = int(input("Enter number of rows: "))
@@ -19,18 +27,19 @@ if len(manager.accounts) == 0:
             continue
         try:
             manager.create_account(name, password, rooms, rows, seats)
-            manager.switch_account(name)
             print(f"Account '{name}' created successfully.")
             break
         except ValueError as e:
             print(f"Error: {e}")
 
-    while True:
-        prompt = "> " if manager.active_name is None else f"{manager.active_name}> "
-        command = input(prompt)
-        split_command = command.split(" ")
+while True:
+    prompt = "> " if manager.active_name is None else f"{manager.active_name}> "
+    command = input(prompt)
+    split_command = command.split(" ")
 
-        if split_command[0].casefold() == "exit":
-            break
+    if split_command[0].casefold() == "exit":
+        break
 
-        handler.execute(split_command)
+    handler.execute(split_command)
+
+    print(" ")
