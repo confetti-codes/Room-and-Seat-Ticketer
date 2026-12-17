@@ -14,13 +14,10 @@ class AccountsManager:
             name = file.stem
             self.accounts[name] = Account.load(name)
 
+    def account_exists(self, name):
+        return name in self.accounts or Path(f"{name}.json").exists()
+
     def create_account(self, name, password, rooms, rows, seats):
-        if not name or name in self.accounts or Path(f"{name}.json").exists():
-            raise ValueError("Account name is empty or already exists")
-
-        if not password:
-            raise ValueError("Password cannot be empty")
-
         account = Account(name, password, rooms, rows, seats)
         self.accounts[name] = account
         self.active_name = name
@@ -35,6 +32,9 @@ class AccountsManager:
     def switch_account(self, name):
         if name not in self.accounts:
             raise ValueError(f"Unknown account: {name}")
+
+        if self.active_name == name:
+            raise ValueError(f"Already using account: {name}")
         
         if not self.accounts[name].validatePasswordHandler():
             raise ValueError("Account not switched: incorrect password")

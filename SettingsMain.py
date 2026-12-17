@@ -31,7 +31,11 @@ class SettingsMain (Settings):
 
         #add checkers
         if not newPassword:
-            print("Password not set")
+            print("Password cannot be empty")
+            return False
+
+        if any(char.isspace() for char in newPassword):
+            print("Password cannot contain spaces")
             return False
 
         self.modifyPassword(newPassword)
@@ -58,6 +62,7 @@ class SettingsMain (Settings):
             return False
 
         self.setMany(rooms=rooms, rows=rows, seats=seats)
+        print("New settings set")
         return True
 
     @requiresPassword
@@ -118,6 +123,9 @@ class SettingsMain (Settings):
         if "/" in newName or "\\" in newName:
             print("Names containing / or \\ are not allowed")
             return False
+        if " " in newName:
+            print("Names containing spaces are not allowed")
+            return False
 
         try:
             self.renameFacility(newName)
@@ -126,7 +134,7 @@ class SettingsMain (Settings):
             return False
         
         print ("New facility name set")
-        return True
+        return newName
 
     def viewSettings(self):
         print(f"Total Rooms: {self.get('rooms')}")

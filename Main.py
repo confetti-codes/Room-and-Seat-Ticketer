@@ -10,11 +10,11 @@ print("==========================\nRoom and Seat Ticketer\n=====================
 if len(manager.accounts) == 0:
     print("No accounts found. Please create a new account.")
     while True:
-        name = input("Enter account name: ")
+        name = input("Enter account name: ").strip()
         if not name:
             print("Error: Account name cannot be empty.")
             continue
-        password = input("Enter account password: ")
+        password = input("Enter account password: ").strip()
         if not password:
             print("Error: Password cannot be empty.")
             continue
@@ -31,6 +31,8 @@ if len(manager.accounts) == 0:
             break
         except ValueError as e:
             print(f"Error: {e}")
+
+        print(" ")
 
 while True:
     prompt = "> " if manager.active_name is None else f"{manager.active_name}> "

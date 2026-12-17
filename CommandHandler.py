@@ -14,12 +14,15 @@ class CommandHandler:
             "settings-rooms": lambda _args: self.active_account().modifyRoomsHandler(),
             "settings-rows": lambda _args: self.active_account().modifyRowsHandler(),
             "settings-seats": lambda _args: self.active_account().modifySeatsHandler(),
-            "settings-name": lambda _args: self.active_account().modifyFacilityNameHandler(),
+            "settings-name": lambda _args: self.renameFacility(),
             "settings-view": lambda _args: self.active_account().viewSettings(),
 
             "account-switch": self.switch_account,
             "accounts-list": self.list_accounts,
             "account-create": self.create_account,
+
+            #add clear console-clear command
+            #add help command
         }
 
 #add additional checks
@@ -38,9 +41,27 @@ class CommandHandler:
         except Exception as e:
             print(f"Error: {e}")
 
+    def renameFacility(self):
+        if self.manager.active_name is None:
+            print("Create or switch to an account first")
+            return None
+
+        oldName = self.manager.active_name
+        newName = self.active_account().modifyFacilityNameHandler()
+        
+        if newName is False:
+            return None
+
+        self.manager.active_name = newName
+        for name in self.manager.accounts:
+            if name == oldName:
+                self.manager.accounts[newName] = self.manager.accounts.pop(oldName)
+                break
+
     def active_account(self):
         if self.manager.active_name is None:
-            raise ValueError("Create or switch to an account first")
+            print("Create or switch to an account first")
+            return None
         return self.manager.accounts[self.manager.active_name]
 
     def switch_account(self, args):
@@ -55,6 +76,9 @@ class CommandHandler:
                 "Usage: account-create <name> <rooms> <rows> <seats>"
             )
         name = args[1]
+        if self.manager.account_exists(name):
+            raise ValueError(f"Account '{name}' already exists")
+        
         try:
             rooms, rows, seats = map(int, args[2:])
         except ValueError as error:

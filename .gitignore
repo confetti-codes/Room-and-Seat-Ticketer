@@ -9,6 +9,10 @@ __pycache__/
 # C extensions
 *.so
 
+*.json
+accounts/
+Accounts/
+
 # IDE and editor settings
 .vscode/
 .idea/
