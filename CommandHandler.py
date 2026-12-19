@@ -1,4 +1,5 @@
 import os
+import json
 
 class CommandHandler:
     def __init__(self, manager):
@@ -28,27 +29,32 @@ class CommandHandler:
 
             "help": lambda _args: self.print_help(),
         }
-        self.argument_counts = {
-            "ticket-add": 4,
-            "ticket-auto": 1,
-            "ticket-remove": 4,
-            "tickets-list": 0,
-            "seats-available": 0,
-            "tickets-clear": 0,
-            "settings-password": 0,
-            "settings-all": 0,
-            "settings-rooms": 0,
-            "settings-rows": 0,
-            "settings-seats": 0,
-            "settings-name": 0,
-            "settings-view": 0,
-            "account-switch": 1,
-            "accounts-list": 0,
-            "account-create": 4,
-            "account-delete": 0,
-            "console-clear": 0,
-            "help": 0,
-        }
+       
+    @staticmethod 
+    def friendly_message(e):
+                if isinstance(e, json.JSONDecodeError):
+                    return "An account file contains invalid data. Check its JSON format."
+                if isinstance(e, FileNotFoundError):
+                    return f"I couldn't find the file '{e.filename or 'requested file'}'."
+                if isinstance(e, PermissionError):
+                    return f"I don't have permission to access '{e.filename or 'that file'}'."
+                if isinstance(e, IndexError):
+                    return "This command is missing required arguments. Type 'help' for usage."
+                if isinstance(e, KeyError):
+                    return "An account or required setting could not be found."
+                if isinstance(e, AttributeError):
+                    return "This command requires an active account. Create or switch to one first."
+                if isinstance(e, ValueError):
+                    return str(e) or "One of the values provided is invalid."
+                if isinstance(e, TypeError):
+                    return "Some data is in an unexpected format."
+                if isinstance(e, EOFError):
+                    return "Input ended before the command could finish."
+                if isinstance(e, OSError):
+                    return "A file operation failed. Check that the Accounts folder is accessible."
+    
+                return "An unexpected error occurred. Please try again."
+                
 
     def execute(self, args):
         if not args:
@@ -61,20 +67,11 @@ class CommandHandler:
             print("Type 'help' for a list of commands")
             return
 
-        expected = self.argument_counts[name]
-        provided = len(args) - 1
-
         try:
-            if provided < expected:
-                raise ValueError("Command lacks arguments; type 'help' for usage information")
-            if provided > expected:
-                raise ValueError("Command does not take extra arguments; type 'help' for usage information")
-
             return command(args)
         except Exception as e:
-            print(f"Error: {e}")
-            print("Command may have invalid arguments; type 'help' for usage information")
-            
+            print(f"Error: {self.friendly_message(e)}")
+
     def clearConsole(self):
         os.system('cls' if os.name == 'nt' else 'clear')
 
