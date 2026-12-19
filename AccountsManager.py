@@ -53,6 +53,7 @@ class AccountsManager:
             if confirmation != 'n':
                 raise ValueError("Invalid input. Please enter 'y' or 'n'.")
             print("Account deletion cancelled")
+            return
 
         name = self.active_name
         del self.accounts[name]

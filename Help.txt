@@ -28,6 +28,10 @@ Accounts
   accounts-list
       List account names. The active account is marked with "<".
 
+  account-delete
+      Delete the currently active account after entering its password. Confirm with y; enter n to cancel.
+      Example: account-delete
+
 Tickets
   ticket-add <customer> <room> <row> <seat>
       Assign a specific seat. The customer name must be one word. Room, row, and seat numbers start at 1 and must be within the account's settings. The seat must not already be taken.
