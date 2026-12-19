@@ -1,3 +1,5 @@
+import os
+
 class CommandHandler:
     def __init__(self, manager):
         self.manager = manager
@@ -20,26 +22,61 @@ class CommandHandler:
             "account-switch": self.switch_account,
             "accounts-list": self.list_accounts,
             "account-create": self.create_account,
+            "account-delete": self.delete_account,
+            
+            "console-clear": lambda _args: self.clearConsole(),
 
-            #add clear console-clear command
-            #add help command
+            "help": lambda _args: self.print_help(),
         }
-
-#add additional checks
+        self.argument_counts = {
+            "ticket-add": 4,
+            "ticket-auto": 1,
+            "ticket-remove": 4,
+            "tickets-list": 0,
+            "seats-available": 0,
+            "tickets-clear": 0,
+            "settings-password": 0,
+            "settings-all": 0,
+            "settings-rooms": 0,
+            "settings-rows": 0,
+            "settings-seats": 0,
+            "settings-name": 0,
+            "settings-view": 0,
+            "account-switch": 1,
+            "accounts-list": 0,
+            "account-create": 4,
+            "account-delete": 0,
+            "console-clear": 0,
+            "help": 0,
+        }
 
     def execute(self, args):
         if not args:
             return
 
-        command = self.commands.get(args[0].casefold())
+        name = args[0].casefold()
+        command = self.commands.get(name)
         if command is None:
             print("Error: invalid command")
+            print("Type 'help' for a list of commands")
             return
 
+        expected = self.argument_counts[name]
+        provided = len(args) - 1
+
         try:
+            if provided < expected:
+                raise ValueError("Command lacks arguments; type 'help' for usage information")
+            if provided > expected:
+                raise ValueError("Command does not take extra arguments; type 'help' for usage information")
+
             return command(args)
         except Exception as e:
             print(f"Error: {e}")
+            print("Command may have invalid arguments; type 'help' for usage information")
+            
+    def clearConsole(self):
+        os.system('cls' if os.name == 'nt' else 'clear')
 
     def renameFacility(self):
         if self.manager.active_name is None:
@@ -71,10 +108,7 @@ class CommandHandler:
         print("\n".join(self.manager.list_accounts()))
 
     def create_account(self, args):
-        if len(args) != 5:
-            raise ValueError(
-                "Usage: account-create <name> <rooms> <rows> <seats>"
-            )
+        
         name = args[1]
         if self.manager.account_exists(name):
             raise ValueError(f"Account '{name}' already exists")
@@ -93,3 +127,13 @@ class CommandHandler:
 
         self.manager.create_account(name, password, rooms, rows, seats)
         print(f"Account '{name}' created and selected")
+        
+    def print_help(self):
+        try:
+            with open("Help.txt", "r") as help_file:
+                print(help_file.read())
+        except FileNotFoundError:
+            print("Help file not found.")
+            
+    def delete_account(self, _args):
+        self.manager.delete_account()

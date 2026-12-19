@@ -1,4 +1,3 @@
-from getpass import getpass
 from pathlib import Path
 from Account import Account
 
@@ -10,12 +9,12 @@ class AccountsManager:
         self.active_name = None
 
     def load_accounts(self):
-        for file in Path.cwd().glob("*.json"):
+        for file in Path.cwd().glob("Accounts/*.json"):
             name = file.stem
             self.accounts[name] = Account.load(name)
 
     def account_exists(self, name):
-        return name in self.accounts or Path(f"{name}.json").exists()
+        return name in self.accounts or Path(f"Accounts/{name}.json").exists()
 
     def create_account(self, name, password, rooms, rows, seats):
         account = Account(name, password, rooms, rows, seats)
@@ -41,3 +40,22 @@ class AccountsManager:
 
         self.active_name = name
         return self.accounts[name]
+    
+    def delete_account(self):
+        if self.active_name is None:
+            raise ValueError("No active account to delete, switch to an account first")
+
+        if not self.accounts[self.active_name].validatePasswordHandler():
+            raise ValueError("Account deletion cancelled: incorrect password")
+        
+        confirmation = input(f"Are you sure you want to delete the account '{self.active_name}'? This action cannot be undone. (y/n): ").strip().lower()
+        if confirmation != 'y':
+            if confirmation != 'n':
+                raise ValueError("Invalid input. Please enter 'y' or 'n'.")
+            print("Account deletion cancelled")
+
+        name = self.active_name
+        del self.accounts[name]
+        Path(f"Accounts/{name}.json").unlink(missing_ok=True)
+        self.active_name = None
+        print(f"Account '{name}' deleted successfully.")

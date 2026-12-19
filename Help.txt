@@ -1,0 +1,91 @@
+ROOM AND SEAT TICKETER - USER GUIDE
+==================================
+
+STARTING THE PROGRAM
+--------------------
+1. Open a terminal in the project folder (the folder containing Main.py).
+2. Run:
+
+       python Main.py
+
+The program loads account settings from the Accounts folder. If there are no accounts yet, it asks you to create one by entering a name, password, number of rooms, rows per room, and seats per row. These three numbers must be positive whole numbers.
+
+When startup is complete, enter commands at the prompt. Command keywords are case-insensitive; account names must match the name shown in the account list. Separate command arguments with spaces. Arguments containing spaces are not supported.
+
+COMMANDS
+--------
+Use the syntax shown below. Words in angle brackets are values you provide; do not type the brackets themselves.
+
+Accounts
+  account-create <name> <rooms> <rows> <seats>
+      Create and select a new account. The program prompts for its password.
+      Example: account-create Theater 3 8 10
+
+  account-switch <name>
+      Switch to an existing account. You must enter that account's password.
+      Example: account-switch Theater
+
+  accounts-list
+      List account names. The active account is marked with "<".
+
+Tickets
+  ticket-add <customer> <room> <row> <seat>
+      Assign a specific seat. The customer name must be one word. Room, row, and seat numbers start at 1 and must be within the account's settings. The seat must not already be taken.
+      Example: ticket-add Alex 1 2 4
+
+  ticket-auto <customer>
+      Assign the first available seat, scanning rooms, then rows, then seats.
+      Example: ticket-auto Alex
+
+  ticket-remove <customer> <room> <row> <seat>
+      Remove the matching customer's ticket at that exact seat.
+      Example: ticket-remove Alex 1 2 4
+
+  tickets-list
+      Show tickets for the active account.
+
+  seats-available
+      List all unoccupied seats for the active account.
+
+  tickets-clear
+      Remove every ticket for the active account. At the confirmation prompt, enter y to continue or n to cancel.
+
+Settings
+  settings-view
+      Show the active account's room, row, and seat limits.
+
+  settings-all
+      Change all three limits. After entering the account password, enter:
+      <rooms> <rows> <seats>
+
+  settings-rooms
+      Change the total number of rooms. Requires the account password.
+
+  settings-rows
+      Change the number of rows per room. Requires the account password.
+
+  settings-seats
+      Change the number of seats per row. Requires the account password.
+
+  settings-password
+      Change the account password. Requires the current password first, then prompts for a new, non-empty password with no spaces.
+
+  settings-name
+      Rename the active account. Requires the account password, then prompts for a new name. The name cannot be empty or contain spaces or slashes.
+
+Other
+  help
+      Display this guide and the command argument formats.
+
+  console-clear
+      Clear the terminal display.
+
+  exit
+      Quit the program.
+
+
+ACTIVE ACCOUNT AND DATA
+-----------------------
+Account-specific commands require an active account. The prompt shows the active account's name when one is selected. If there are no accounts, create one first; otherwise select one with account-switch if needed.
+
+Account settings are stored as JSON files in the Accounts folder, Do not delete or rename the folder. Tickets are held in memory and are not saved to those files, so tickets are cleared when the program exits and is started again.

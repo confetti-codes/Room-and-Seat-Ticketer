@@ -1,5 +1,6 @@
 #conversations
 *.txt
+!Help.txt
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
@@ -10,8 +11,6 @@ __pycache__/
 *.so
 
 *.json
-accounts/
-Accounts/
 
 # IDE and editor settings
 .vscode/

@@ -19,14 +19,7 @@ class Tickets(Settings):
         return False
 
     def addTicket(self, codeName, room, row, seat, timestamp):
-        if self.get("rooms") is None or self.get("rows") is None or self.get("seats") is None:
-                return False
-        if room > self.get("rooms") or row > self.get("rows") or seat > self.get("seats"):
-                return False
-        if room <= 0 or row <= 0 or seat <= 0:
-                return False
-        if self.isSeatTaken(room, row, seat):
-                return False
+        
         ticket = {
             "codeName": codeName,
             "room": room,

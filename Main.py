@@ -28,11 +28,11 @@ if len(manager.accounts) == 0:
         try:
             manager.create_account(name, password, rooms, rows, seats)
             print(f"Account '{name}' created successfully.")
+            print(" ")
             break
         except ValueError as e:
             print(f"Error: {e}")
-
-        print(" ")
+            print(" ")
 
 while True:
     prompt = "> " if manager.active_name is None else f"{manager.active_name}> "
